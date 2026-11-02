@@ -189,8 +189,11 @@ function showSettings() {
     <p class="muted small" id="storageInfo">${db ? 'LocalStorage + IndexedDB ativos.' : 'IndexedDB indisponível; usando apenas LocalStorage.'} Os dados não são enviados a nenhum servidor.</p>
     <button class="btn sm" data-act="persist-storage" id="persistBtn">Pedir armazenamento persistente</button>
     <div class="divider"></div>
-    <h3>Dados</h3>
+    <section class="card settings-group danger-zone">
+    <h2>Zona de perigo</h2>
+    <p class="muted small" style="margin-top:0">Apaga todos os dados ou carrega uma carteira de exemplo, um backup de segurança é feito antes.</p>
     <div class="form-actions" style="justify-content:flex-start"><button class="btn" data-act="load-demo">Carregar carteira de exemplo</button><button class="btn danger" data-act="wipe-all">Apagar todos os dados</button></div>
+    </section>
     <p class="hint mt">Versão ${APP_VERSION} · dados v${SCHEMA_VERSION}</p>`);
   $('setTheme').onchange = ev => { prefs.theme = ev.target.value; savePrefs(); applyTheme(); };
   $('setHide').onchange = ev => { prefs.hide = ev.target.checked; savePrefs(); window.dispatchEvent(new Event('patrimonio:render')); };
