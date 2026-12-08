@@ -164,6 +164,15 @@ function showSettings() {
     <div class="field" style="justify-content:flex-end"><label class="check"><input type="checkbox" id="setHide" ${prefs.hide ? 'checked' : ''}> Ocultar valores em reais</label></div></div>
     <p class="hint">Preferências deste aparelho; não vão para o backup.</p>
     <div class="divider"></div>
+    <h3>Imposto de renda</h3>
+    <form id="taxRateForm">
+      <div class="form-grid">
+        <div class="field"><label for="commonTaxRate">Alíquota de ações, ETF e BDR (%)</label><input id="commonTaxRate" type="number" min="0" max="100" step="0.1" value="${state.settings.commonTaxRate}" required><span class="hint">Padrão: 17,5%. A alteração recalcula todos os anos nos relatórios.</span></div>
+        <div class="field"><label for="fiiTaxRate">Alíquota de FII (%)</label><input id="fiiTaxRate" type="number" min="0" max="100" step="0.1" value="${state.settings.fiiTaxRate}" required><span class="hint">Padrão: 20%. A alteração recalcula todos os anos nos relatórios.</span></div>
+        <div class="field" style="justify-content:flex-end"><button class="btn primary" type="submit">Salvar alíquota</button></div>
+      </div>
+    </form>
+    <div class="divider"></div>
     <h3>Cotações e indicadores automáticos <span class="pill">opcional</span></h3>
     <p class="muted small" style="margin-top:0">Busca preços na internet enviando <b>apenas os códigos</b> dos ativos — nenhum dado da carteira sai do aparelho. Se um serviço falhar, a digitação manual continua funcionando.</p>
     <div class="form-grid">
@@ -197,6 +206,14 @@ function showSettings() {
     <p class="hint mt">Versão ${APP_VERSION} · dados v${SCHEMA_VERSION}</p>`);
   $('setTheme').onchange = ev => { prefs.theme = ev.target.value; savePrefs(); applyTheme(); };
   $('setHide').onchange = ev => { prefs.hide = ev.target.checked; savePrefs(); window.dispatchEvent(new Event('patrimonio:render')); };
+  $('taxRateForm').onsubmit = async ev => {
+    ev.preventDefault();
+    const commonRate = $('commonTaxRate').valueAsNumber, fiiRate = $('fiiTaxRate').valueAsNumber;
+    if (![commonRate, fiiRate].every(rate => Number.isFinite(rate) && rate >= 0 && rate <= 100)) return toast('Informe alíquotas entre 0% e 100%.', true);
+    state.settings.commonTaxRate = commonRate;
+    state.settings.fiiTaxRate = fiiRate;
+    await commit('Alíquota atualizada.');
+  };
   $('qProv').onchange = ev => { const p = PROVIDERS[ev.target.value]; $('qTokenWrap').classList.toggle('hidden', !p?.needsToken); };
   $('qRun').onclick = async () => {
     Object.assign(prefs.quotes, { provider: $('qProv').value, token: $('qToken').value.trim(), fx: $('qFx').checked, rates: $('qRates').checked, auto: $('qAuto').checked });

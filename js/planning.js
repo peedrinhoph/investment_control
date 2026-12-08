@@ -56,23 +56,35 @@ export function suggestPlan(amount) {
  * Independência financeira: capital necessário = renda anual ÷ taxa de retirada.
  * Prazo estimado com aporte mensal = meta mensal e retorno real mensal equivalente.
  */
-export function fiProjection() {
+function monthsUntilTarget(target, current, contribution, monthlyReturn) {
+  if (target <= 0) return null;
+  if (current >= target) return 0;
+  if (!Number.isFinite(monthlyReturn) || monthlyReturn <= -1) return null;
+  if (Math.abs(monthlyReturn) > 1e-12) {
+    const n = Math.log((target * monthlyReturn + contribution) / (current * monthlyReturn + contribution)) / Math.log(1 + monthlyReturn);
+    return Number.isFinite(n) && n >= 0 ? Math.ceil(n) : null;
+  }
+  return contribution > 0 ? Math.ceil((target - current) / contribution) : null;
+}
+
+export function fiProjection(realReturn = state.settings.fi.realReturn) {
   const fi = state.settings.fi, w = wealthTotals();
   const target = fi.monthlyIncome > 0 && fi.withdrawalRate > 0 ? fi.monthlyIncome * 12 / (fi.withdrawalRate / 100) : 0;
-  const current = w.investments + (fi.includeCash ? Math.max(0, w.cash) : 0);
-  const P = num(state.settings.monthlyGoal), i = Math.pow(1 + num(fi.realReturn) / 100, 1 / 12) - 1;
-  let months = null;
-  if (target > 0) {
-    if (current >= target) months = 0;
-    else if (Math.abs(i) > 1e-12) {
-      const n = Math.log((target * i + P) / (current * i + P)) / Math.log(1 + i);
-      months = Number.isFinite(n) && n >= 0 ? Math.ceil(n) : null;
-    } else if (P > 0) months = Math.ceil((target - current) / P);
-  }
+  const cashAvailable = Math.max(0, w.cash), cashIncluded = fi.includeCash ? cashAvailable : 0;
+  const current = w.investments + cashIncluded;
+  const P = num(state.settings.monthlyGoal), annualFactor = 1 + num(realReturn) / 100;
+  const i = annualFactor > 0 ? Math.pow(annualFactor, 1 / 12) - 1 : null;
+  const months = monthsUntilTarget(target, current, P, i);
+  const milestones = [25, 50, 75, 100].map(percent => ({
+    percent, months: monthsUntilTarget(target * percent / 100, current, P, i)
+  }));
   const horizon = Math.min(months ?? 360, 600), points = [];
   let v = current;
-  for (let m = 0; m <= horizon; m++) { if (m % 12 === 0 || m === horizon) points.push({ m, value: v }); v = v * (1 + i) + P; }
+  if (i !== null) {
+    for (let m = 0; m <= horizon; m++) { if (m % 12 === 0 || m === horizon) points.push({ m, value: v }); v = v * (1 + i) + P; }
+  }
   return { target, current, progress: target ? Math.min(1, current / target) : 0, months, points, monthlyContribution: P,
+           investments: w.investments, cashAvailable, cashIncluded, milestones,
            sustainableIncome: current * (fi.withdrawalRate / 100) / 12, passive12: income12m() / 12 };
 }
 

@@ -69,7 +69,7 @@ function showAnnouncementForm(a = null) {
   const upd = () => {
     const tmp = { ticker: el.ticker.value, type: el.type.value, perShare: num(el.perShare.value), dateCom: el.dateCom.value, payDate: el.payDate.value || today() };
     const est = announcementEstimate(tmp);
-    $('an-info').innerHTML = `Posição ${el.dateCom.value ? 'na data-com' : 'atual'}: <b>${qtyFmt(est.qty)}</b> · estimado <b>${fmt(est.net)}</b>${tmp.type === 'JCP' ? ` (líquido de 15% de IR; bruto ${fmt(est.gross)})` : ''}`;
+    $('an-info').innerHTML = `Posição ${el.dateCom.value ? 'na data-com' : 'atual'}: <b>${qtyFmt(est.qty)}</b> · estimado <b>${fmt(est.net)}</b>${tmp.type === 'JCP' ? ` (líquido de ${state.settings.commonTaxRate}% de IR; bruto ${fmt(est.gross)})` : ''}`;
   };
   f.addEventListener('input', upd); f.addEventListener('change', upd); upd();
   f.onsubmit = async ev => {

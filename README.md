@@ -22,6 +22,8 @@ Altere `VERSION` em `sw.js` (e `APP_VERSION` em `js/config.js`). Quem estiver co
 - `js/forms.js`, `js/data.js`, `js/views/*` — telas e formulários
 - `js/main.js` — inicialização, navegação e eventos
 
+Em Configurações, as alíquotas de imposto para operações comuns com ações, ETF e BDR e para FII podem ser ajustadas. Os padrões são 17,5% e 20%, respectivamente.
+
 ## Telas
 <img width="896" height="1332" alt="image" src="https://github.com/user-attachments/assets/6352e108-0a7f-43cd-889e-7cfb5b4d1c70" />
 

@@ -54,7 +54,7 @@ const bucketOf = cls => cls === 'Ação' ? 'acoes' : (cls === 'ETF' || cls === '
 /**
  * Apuração mensal de renda variável (operações comuns).
  * Ações: ganho isento se vendas do mês ≤ R$ 20 mil (prejuízo sempre compensável).
- * Ações + ETF + BDR: 15%, compensação no mesmo grupo. FII: 20%, compensação própria.
+ * Ações + ETF + BDR e FII usam alíquotas configuráveis, com compensação em grupos separados.
  * O histórico inteiro é percorrido para carregar prejuízos e DARF abaixo do mínimo.
  */
 export function monthlyTax(year) {
@@ -80,7 +80,7 @@ export function monthlyTax(year) {
     o.lossFiiBefore = lossFii;
     if (baseF < 0) { lossFii += -baseF; o.taxableFii = 0; }
     else { const use = Math.min(lossFii, baseF); lossFii -= use; o.taxableFii = baseF - use; }
-    o.tax = o.taxableComum * 0.15 + o.taxableFii * 0.20;
+    o.tax = o.taxableComum * state.settings.commonTaxRate / 100 + o.taxableFii * state.settings.fiiTaxRate / 100;
     carry += o.tax;
     o.darf = carry >= DARF_MIN ? carry : 0;
     if (o.darf) carry = 0;
