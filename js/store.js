@@ -8,6 +8,7 @@ export function emptyState() {
     version: SCHEMA_VERSION, updatedAt: '',
     settings: {
       monthlyGoal: 1000, goalBasis: 'COMPRA', targets: {}, planExcluded: [], lastBackupAt: '',
+      commonTaxRate: 17.5, fiiTaxRate: 20,
       limits: { asset: 25, sector: 40 },
       fi: { monthlyIncome: 0, withdrawalRate: 4, realReturn: 5, includeCash: false },
       rates: { cdi: 0, selic: 0, ipca: 0, date: '' },
@@ -40,6 +41,8 @@ export function normalizeState(raw) {
   const st = s.settings;
   st.monthlyGoal = Math.max(0, round2(rs.monthlyGoal ?? 1000));
   st.goalBasis = rs.goalBasis === 'APORTE' ? 'APORTE' : 'COMPRA';
+  st.commonTaxRate = Math.max(0, Math.min(100, num(rs.commonTaxRate ?? 17.5)));
+  st.fiiTaxRate = Math.max(0, Math.min(100, num(rs.fiiTaxRate ?? 20)));
   const lb = String(rs.lastBackupAt || '').slice(0, 10); st.lastBackupAt = isDate(lb) ? lb : '';
   if (rs.targets && typeof rs.targets === 'object') for (const [k, v] of Object.entries(rs.targets)) { const key = str(k, 40), val = Math.max(0, Math.min(100, num(v))); if (key && val > 0) st.targets[key] = val; }
   if (rs.limits) { st.limits.asset = Math.max(0, Math.min(100, num(rs.limits.asset ?? 25))); st.limits.sector = Math.max(0, Math.min(100, num(rs.limits.sector ?? 40))); }

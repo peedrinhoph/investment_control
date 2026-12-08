@@ -79,14 +79,31 @@ function renderFI() {
   const r = fiProjection();
   const when = r.months === 0 ? 'Meta atingida!' : r.months === null ? 'Não alcançável com os parâmetros atuais' : durationLabel(r.months);
   const year = r.months ? new Date(new Date().getFullYear(), new Date().getMonth() + r.months, 1).getFullYear() : null;
+  const returnRate = num(fi.realReturn);
+  const scenarios = [
+    { label: '1 p.p. abaixo', rate: returnRate - 1, months: fiProjection(returnRate - 1).months },
+    { label: 'Informado', rate: returnRate, months: r.months },
+    { label: '1 p.p. acima', rate: returnRate + 1, months: fiProjection(returnRate + 1).months }
+  ];
+  const timeFor = months => months === null ? 'Não alcançável' : months === 0 ? 'Meta atingida' : durationLabel(months);
+  const unreachableReason = r.monthlyContribution <= 0
+    ? 'Sem aporte mensal, a meta depende do crescimento do patrimônio atual. Confira o patrimônio considerado e o retorno real.'
+    : 'Com o aporte e o retorno informados, a projeção não alcança a meta. Revise as premissas; um retorno real negativo pode limitar o crescimento.';
   $('fiResult').innerHTML = `<div class="grid">
     <div class="metric span4"><div class="label">Capital necessário</div><div class="value">${fmt(r.target)}</div><div class="sub">${fmt(fi.monthlyIncome)}/mês ÷ ${pct(fi.withdrawalRate, 1)} a.a.</div></div>
-    <div class="metric span4"><div class="label">Patrimônio considerado</div><div class="value">${fmt(r.current)}</div><div class="sub">${pct(r.progress * 100)} da meta</div></div>
-    <div class="metric span4"><div class="label">Tempo estimado</div><div class="value">${e(when)}</div><div class="sub">${r.monthlyContribution ? `aportando ${fmt(r.monthlyContribution)}/mês` : 'sem aporte mensal definido'}${year ? ` · ~${year}` : ''}</div></div>
+    <div class="metric span4"><div class="label">Patrimônio considerado</div><div class="value">${fmt(r.current)}</div><div class="sub">${pct(r.progress * 100)} da meta<div class="hint">Investimentos: ${fmt(r.investments)} · contas/reservas: ${fmt(r.cashAvailable)} (${fi.includeCash ? 'incluídas' : 'fora do cálculo'})</div></div></div>
+    <div class="metric span4"><div class="label">Tempo estimado</div><div class="value">${e(when)}</div><div class="sub">${r.monthlyContribution ? `aporte de ${fmt(r.monthlyContribution)}/mês (meta definida acima)` : 'sem aporte mensal definido'}${year ? ` · ~${year}` : ''}</div></div>
   </div>
   <div class="progress mt"><div style="width:${(r.progress * 100).toFixed(1)}%"></div></div>
+  <p class="muted small">Parâmetros usados: renda ${fmt(fi.monthlyIncome)}/mês · retirada ${pct(fi.withdrawalRate, 1)} a.a. · retorno real ${pct(returnRate, 1)} a.a. · aporte ${fmt(r.monthlyContribution)}/mês.</p>
+  ${r.months === null ? `<div class="notice warning"><span>${e(unreachableReason)}</span></div>` : ''}
   <p class="muted small">Renda sustentável hoje: <b>${fmt(r.sustainableIncome)}/mês</b> · proventos reais (média 12m): <b>${fmt(r.passive12)}/mês</b>.</p>
-  ${lineChart(r.points.map(p => ({ label: p.m === 0 ? 'hoje' : `${Math.round(p.m / 12)}a`, value: p.value })), { ref: r.target, empty: '' })}`;
+  ${lineChart(r.points.map(p => ({ label: p.m === 0 ? 'hoje' : `${Math.round(p.m / 12)}a`, value: p.value })), { ref: r.target, empty: '' })}
+  <h4 class="mt">Marcos da meta</h4>
+  <div class="grid">${r.milestones.map(m => `<div class="metric span3"><div class="label">${m.percent}% do capital necessário</div><div class="value">${e(timeFor(m.months))}</div></div>`).join('')}</div>
+  <h4 class="mt">Comparação de cenários</h4>
+  <p class="hint">Varia o retorno real informado em 1 ponto percentual para mostrar como isso afeta o prazo. Não são previsões nem recomendações.</p>
+  <div class="table-wrap"><table class="rt compact"><thead><tr><th>Cenário</th><th class="num">Retorno real</th><th class="num">Prazo</th></tr></thead><tbody>${scenarios.map(s => `<tr><td class="main">${e(s.label)}</td><td class="num" data-label="Retorno real">${pct(s.rate, 1)}</td><td class="num" data-label="Prazo">${e(timeFor(s.months))}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 /* ---------- Limites de concentração ---------- */

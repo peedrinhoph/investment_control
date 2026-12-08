@@ -77,7 +77,7 @@
           <div>
             <h2>Visão geral</h2>
             <p>Seu patrimônio em um só lugar.</p>
-          </div><button class="btn primary hide-mobile" data-act="new-tx">＋ Registrar movimentação</button>
+          </div><button class="btn primary" data-act="new-tx">＋ Movimentação</button>
         </div>
         <div id="onboarding"></div>
         <div class="grid">
@@ -116,7 +116,15 @@
           </div>
           <div class="card span8">
             <h3>Evolução do patrimônio líquido</h3>
+            <div class="history-controls">
+              <label class="field"><span>Período</span><select class="input" id="d-history-range" aria-label="Período do gráfico">
+                <option value="6">Últimos 6 meses</option><option value="12">Últimos 12 meses</option>
+                <option value="24" selected>Últimos 24 meses</option><option value="all">Todo o histórico</option>
+              </select></label>
+              <label class="check"><input id="d-history-investments" type="checkbox" checked> Comparar com investimentos</label>
+            </div>
             <div id="d-history"></div>
+            <p class="hint">Cada ponto é uma fotografia mensal registrada pelo app. O histórico começa quando os registros são criados; meses sem registro não são reconstruídos.</p>
           </div>
           <div class="card span4">
             <h3>Pendências</h3>
@@ -150,12 +158,13 @@
       <section class="page" id="page-portfolio">
         <div class="section-head">
           <div>
-            <h2>Carteira</h2>
+            <h2>Carteira <small>ativos</small></h2>
             <p>Posição, preço médio, resultado e proventos por ativo.</p>
           </div>
-          <div class="head-actions"><button class="btn" data-act="indicators">Indicadores</button><button class="btn"
-              data-act="bulk-quotes">Atualizar cotações</button><button class="btn primary" data-act="new-asset">＋
-              Ativo</button></div>
+          <div class="head-actions">
+            <button class="btn" data-act="indicators">Indicadores</button>
+            <button class="btn" data-act="bulk-quotes">Atualizar cotações</button>
+            <button class="btn primary" data-act="new-asset">＋</button></div>
         </div>
         <div class="card">
           <div class="filters">
@@ -200,8 +209,8 @@
           </div>
           <div class="head-actions">
             <button class="btn" data-act="import-b3">Importar extrato B3</button>
-            <button class="btn hide-mobile" data-act="csv-tx">Exportar CSV</button>
-            <button class="btn primary" data-act="new-tx">+ Nova</button>
+            <button class="btn" data-act="csv-tx">Exportar CSV</button>
+            <button class="btn primary" data-act="new-tx">+</button>
           </div>
         </div>
         <div class="card">
@@ -269,7 +278,7 @@
             <h3>Agenda <label class="check small"><input type="checkbox" id="showReceived"> Mostrar recebidos</label>
             </h3>
             <p class="muted small lead">Cadastre os proventos anunciados (data-com e pagamento). O valor estimado usa
-              sua posição na data-com; JCP já considera 15% de IR retido. Ao pagar, confirme o recebimento para lançar a
+              sua posição na data-com; JCP já considera IR retido. Ao pagar, confirme o recebimento para lançar a
               movimentação.</p>
             <div class="table-wrap">
               <table class="rt">
@@ -402,25 +411,6 @@
                 tirá-lo do plano sem excluí-lo da carteira.</span><button class="btn primary" data-act="register-plan"
                 id="registerPlanBtn">Registrar compras sugeridas</button></div>
           </div>
-          <div class="card span8">
-            <h3>Independência financeira</h3>
-            <p class="muted small lead">Quanto patrimônio você precisa para viver de renda e em quanto tempo chega lá,
-              aportando a meta mensal. Use retorno <b>real</b> (acima da inflação) para trabalhar em valores de hoje.
-            </p>
-            <div class="form-grid three">
-              <div class="field"><label for="fiIncome">Renda mensal desejada (R$)</label><input id="fiIncome"
-                  type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 8.000"></div>
-              <div class="field"><label for="fiRate">Taxa de retirada (% a.a.)</label><input id="fiRate" type="text"
-                  inputmode="decimal" autocomplete="off" placeholder="4"></div>
-              <div class="field"><label for="fiReturn">Retorno real esperado (% a.a.)</label><input id="fiReturn"
-                  type="text" inputmode="decimal" autocomplete="off" placeholder="5"></div>
-            </div>
-            <div class="form-actions" style="justify-content:space-between"><label class="check"><input type="checkbox"
-                  id="fiCash"> Incluir contas e reservas</label><button class="btn primary"
-                data-act="save-fi">Salvar</button></div>
-            <div class="divider"></div>
-            <div id="fiResult"></div>
-          </div>
           <div class="card span4">
             <h3>Limites de concentração</h3>
             <p class="muted small lead">O painel avisa quando um ativo ou setor passar destes percentuais da carteira.
@@ -433,6 +423,24 @@
             </div>
             <div id="limResult" class="mt"></div>
             <div class="form-actions"><button class="btn primary" data-act="save-limits">Salvar limites</button></div>
+          </div>
+          <div class="card span8">
+            <h3>Independência financeira</h3>
+            <p class="muted small lead">Estime o patrimônio necessário para a renda que deseja e o tempo para chegar lá.</p>
+            <div class="form-grid three">
+              <div class="field"><label for="fiIncome">Renda mensal desejada (R$)</label><input id="fiIncome"
+                  type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 5.000"><span class="hint">Quanto quer receber por mês, em valores de hoje.</span></div>
+              <div class="field"><label for="fiRate">Taxa de retirada (% a.a.)</label><input id="fiRate" type="text"
+                  inputmode="decimal" autocomplete="off" placeholder="4"><span class="hint">Quanto do patrimônio pretende usar por ano; não é a rentabilidade.</span></div>
+              <div class="field"><label for="fiReturn">Retorno real esperado (% a.a.)</label><input id="fiReturn"
+                  type="text" inputmode="decimal" autocomplete="off" placeholder="5"><span class="hint">Ganho anual estimado acima da inflação. Prefira uma estimativa cautelosa.</span></div>
+            </div>
+            <div class="form-actions" style="justify-content:space-between">
+              <div><label class="check"><input type="checkbox" id="fiCash"> Somar contas e reservas ao patrimônio atual</label><div class="hint">Soma os saldos; imóveis e dívidas ficam fora.</div></div><button class="btn primary" data-act="save-fi">Salvar</button>
+            </div>
+            <div class="info-box mt"><b>Como funciona:</b> capital estimado = renda mensal × 12 ÷ taxa de retirada. Ex.: R$ 5.000/mês com retirada de 4% ao ano exige R$ 1.500.000. O prazo usa o patrimônio atual, o retorno real e a meta mensal de aporte. É uma simulação: não considera impostos, taxas ou oscilações, e não garante resultados.</div>
+            <div class="divider"></div>
+            <div id="fiResult"></div>
           </div>
         </div>
       </section>

@@ -725,6 +725,18 @@ textarea {
   flex: 1 1 150px;
 }
 
+.history-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.history-controls .field {
+  flex: 0 1 190px;
+}
+
 .check {
   display: inline-flex;
   align-items: center;
@@ -854,6 +866,15 @@ legend {
   font-size: 14px;
 }
 
+.chart .axis.value-axis {
+  font-size: 11px;
+}
+
+.chart .grid-line {
+  stroke: var(--line);
+  stroke-dasharray: 3 4;
+}
+
 .chart .val {
   fill: var(--text);
   font-size: 13px;
@@ -877,12 +898,20 @@ legend {
   stroke-linejoin: round;
 }
 
+.chart .line.secondary {
+  stroke: var(--blue);
+}
+
 .chart .area {
   fill: var(--accent-soft);
 }
 
 .chart .dot {
   fill: var(--accent);
+}
+
+.chart .dot.secondary {
+  fill: var(--blue);
 }
 
 .legend {
@@ -900,6 +929,14 @@ legend {
   border-radius: 3px;
   margin-right: 5px;
   vertical-align: -1px;
+}
+
+.legend i.net {
+  background: var(--accent);
+}
+
+.legend i.investments {
+  background: var(--blue);
 }
 
 /* Avisos */
@@ -1151,6 +1188,11 @@ legend {
 
   .filters > .input,
   .filters > .field {
+    width: 100%;
+  }
+
+  .history-controls .field {
+    flex: 1 1 100%;
     width: 100%;
   }
 
