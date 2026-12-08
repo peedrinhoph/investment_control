@@ -21,24 +21,32 @@ export function barChart(items, ref = 0) {
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de barras">${svg}<line class="base" x1="0" x2="${W}" y1="${H - pb}" y2="${H - pb}"/></svg>`;
 }
 
-/** Linha. points: [{label, value}]. ref: linha horizontal (ex.: meta de patrimônio). */
-export function lineChart(points, { empty = 'Sem dados suficientes.', ref = 0 } = {}) {
+/** Linha. secondaryPoints compara outra série; yAxis mostra uma escala monetária. */
+export function lineChart(points, { empty = 'Sem dados suficientes.', ref = 0, secondaryPoints = [], yAxis = false } = {}) {
   if (points.length < 2) return `<div class="empty small">${e(empty)}</div>`;
-  const W = 600, H = 190, pl = 10, pr = 10, pt = 14, pb = 26;
-  const vals = points.map(p => p.value).concat(ref ? [ref] : []);
+  const W = 600, H = 190, pl = yAxis ? 78 : 10, pr = 10, pt = 14, pb = 26;
+  const vals = [...points, ...secondaryPoints].map(p => p.value).concat(ref ? [ref] : []);
   let min = Math.min(...vals), max = Math.max(...vals);
   if (max === min) { max += Math.abs(max) * 0.1 || 1; min -= Math.abs(min) * 0.1 || 1; }
   const x = i => pl + i * (W - pl - pr) / (points.length - 1), y = v => pt + (H - pt - pb) * (1 - (v - min) / (max - min));
-  const d = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ');
+  const path = series => series.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ');
   const step = Math.ceil(points.length / 6);
   const labels = points.map((p, i) => {
     const last = i === points.length - 1;
     if (!(i % step === 0 || last) || (!last && points.length - 1 - i < step / 2)) return '';
     return `<text class="axis" x="${x(i).toFixed(1)}" y="${H - 7}" text-anchor="${i === 0 ? 'start' : last ? 'end' : 'middle'}">${e(p.label)}</text>`;
   }).join('');
-  const refLine = ref ? `<line class="ref" x1="0" x2="${W}" y1="${y(ref).toFixed(1)}" y2="${y(ref).toFixed(1)}"><title>Meta: ${e(fmt(ref))}</title></line>` : '';
-  const dots = points.length <= 40 ? points.map((p, i) => `<circle class="dot" cx="${x(i).toFixed(1)}" cy="${y(p.value).toFixed(1)}" r="4"><title>${e(p.label)}: ${e(fmt(p.value))}</title></circle>`).join('') : '';
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de linha"><path class="area" d="${d} L${x(points.length - 1).toFixed(1)},${H - pb} L${x(0).toFixed(1)},${H - pb} Z"/>${refLine}<path class="line" d="${d}"/>${dots}${labels}<line class="base" x1="0" x2="${W}" y1="${H - pb}" y2="${H - pb}"/></svg>`;
+  const ticks = yAxis ? Array.from({ length: 5 }, (_, i) => {
+    const value = max - (max - min) * i / 4, py = y(value).toFixed(1);
+    const label = prefs.hide ? 'R$ •••' : `R$ ${compact(value)}`;
+    return `<line class="grid-line" x1="${pl}" x2="${W - pr}" y1="${py}" y2="${py}"/><text class="axis value-axis" x="${pl - 7}" y="${(+py + 4).toFixed(1)}" text-anchor="end">${e(label)}</text>`;
+  }).join('') : '';
+  const refLine = ref ? `<line class="ref" x1="${pl}" x2="${W - pr}" y1="${y(ref).toFixed(1)}" y2="${y(ref).toFixed(1)}"><title>Meta: ${e(fmt(ref))}</title></line>` : '';
+  const area = `<path class="area" d="${path(points)} L${x(points.length - 1).toFixed(1)},${H - pb} L${x(0).toFixed(1)},${H - pb} Z"/>`;
+  const line = `<path class="line" d="${path(points)}"/>${secondaryPoints.length ? `<path class="line secondary" d="${path(secondaryPoints)}"/>` : ''}`;
+  const dotsFor = (series, cls = '') => points.length <= 40 ? series.map((p, i) => `<circle class="dot ${cls}" cx="${x(i).toFixed(1)}" cy="${y(p.value).toFixed(1)}" r="4"><title>${e(p.label)}: ${e(fmt(p.value))}</title></circle>`).join('') : '';
+  const dots = dotsFor(points) + (secondaryPoints.length ? dotsFor(secondaryPoints, 'secondary') : '');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de linha">${area}${ticks}${refLine}${line}${dots}${labels}<line class="base" x1="${pl}" x2="${W - pr}" y1="${H - pb}" y2="${H - pb}"/></svg>`;
 }
 
 /** Lista de barras horizontais com valor e percentual. limit: destaca em amarelo acima do limite (%). */

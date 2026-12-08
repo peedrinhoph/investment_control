@@ -4,7 +4,25 @@ import { state, hasData } from '../store.js';
 import { holding, portfolioTotals, wealthTotals, allocation, sumType, monthProgress, income12m, targetSum, sortTx, txValue, isAutoRF, rfNeedsRates, hasUsdAssets, usdRate, pendingAnnouncements, announcementEstimate } from '../finance.js';
 import { concentrationBreaches } from '../planning.js';
 import { lineChart, barList } from '../charts.js';
-import { $, e, fmt, money, pct, signed, signCls, plural, monthNow, monthLabel, dateBR, daysSince, daysBetween, today, qtyFmt, ratioLabel } from '../utils.js';
+import { $, e, fmt, money, pct, signed, signCls, plural, monthNow, monthLabel, addMonths, dateBR, daysSince, daysBetween, today, qtyFmt, ratioLabel } from '../utils.js';
+
+function renderHistory() {
+  const range = $('d-history-range').value, compareInvestments = $('d-history-investments').checked;
+  let months = Object.keys(state.history).sort();
+  if (range !== 'all') {
+    const firstMonth = addMonths(monthNow(), 1 - Number(range));
+    months = months.filter(month => month >= firstMonth);
+  }
+  const points = months.map(month => ({ label: monthLabel(month), value: state.history[month].net }));
+  const investmentPoints = months.map(month => ({ label: monthLabel(month), value: state.history[month].invested }));
+  const chart = lineChart(points, {
+    empty: 'O gráfico aparece a partir do segundo mês registrado.',
+    secondaryPoints: compareInvestments ? investmentPoints : [],
+    yAxis: true
+  });
+  const legend = points.length < 2 ? '' : `<div class="legend"><span><i class="net"></i>Patrimônio líquido</span>${compareInvestments ? '<span><i class="investments"></i>Investimentos</span>' : ''}</div>`;
+  $('d-history').innerHTML = chart + legend;
+}
 
 export function render() {
   const w = wealthTotals(), p = portfolioTotals(), ym = monthNow(), s = state.settings;
@@ -35,8 +53,7 @@ export function render() {
   $('d-income').textContent = fmt(inc12);
   $('d-income-sub').textContent = `Média de ${fmt(inc12 / 12)}/mês${p.cost ? ` · ${pct(inc12 / p.cost * 100, 2)} s/ custo` : ''}`;
 
-  const hist = Object.keys(state.history).sort().slice(-24).map(k => ({ label: monthLabel(k), value: state.history[k].net }));
-  $('d-history').innerHTML = lineChart(hist, { empty: 'O gráfico aparece a partir do segundo mês. O app grava automaticamente uma fotografia mensal do seu patrimônio líquido.' });
+  renderHistory();
 
   $('d-alerts').innerHTML = buildAlerts().map(a => `<div class="alert ${a.cls || ''}"><span>${e(a.text)}</span>${a.btn ? `<button class="btn sm" ${a.act ? `data-act="${a.act}"` : `data-page-link="${a.page}"`}${a.ticker ? ` data-ticker="${e(a.ticker)}" data-type="${e(a.type || '')}"` : ''}>${e(a.btn)}</button>` : ''}</div>`).join('');
 
@@ -61,6 +78,11 @@ export function render() {
   $('d-recent').innerHTML = recent.length
     ? recent.map(t => { const c = TX_TYPES[t.type]; return `<div class="list-row"><div><span class="pill ${c.pill}">${e(c.label)}</span> <b>${e(t.assetTicker)}</b><div class="muted small">${dateBR(t.date)}${c.qty ? ` · ${qtyFmt(t.quantity)} × ${fmt(t.unitPrice, t.fx > 1 ? 'USD' : 'BRL')}` : c.ratio ? ` · fator ${ratioLabel(t.ratio)}` : ''}</div></div><b class="num">${c.ratio ? '—' : fmt(txValue(t))}</b></div>`; }).join('')
     : '<div class="empty small">Ainda não há movimentações.</div>';
+}
+
+export function bind() {
+  $('d-history-range').addEventListener('change', renderHistory);
+  $('d-history-investments').addEventListener('change', renderHistory);
 }
 
 function buildAlerts() {

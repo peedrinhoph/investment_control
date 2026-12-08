@@ -1,5 +1,5 @@
 /* Constantes e regras de domínio compartilhadas por todo o app. */
-export const APP_VERSION = '4.0.5';
+export const APP_VERSION = '4.0.8';
 export const SCHEMA_VERSION = 4;
 
 export const DB_NAME = 'patrimonio-investimentos-db', DB_VERSION = 1, STORE = 'records';
