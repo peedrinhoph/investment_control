@@ -1177,7 +1177,7 @@ legend {
 
 @media (max-width: 760px) {
   .app {
-    padding: 16px 14px calc(80px + env(safe-area-inset-bottom));
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 14px calc(80px + env(safe-area-inset-bottom, 0px));
   }
 
   .filters {
@@ -1217,9 +1217,18 @@ legend {
     font-size: 17px;
   }
 
-  .top-actions .btn {
+  .btn {
     padding: 8px 10px;
-    min-height: 38px;
+    min-height: 44px;
+  }
+
+  .btn.sm {
+    min-height: 44px;
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
   }
 
   .span3 {
@@ -1236,10 +1245,6 @@ legend {
     padding: 14px;
   }
 
-  .metric .value {
-    font-size: 18px;
-  }
-
   .chip {
     min-width: 0;
     flex: 1 1 calc(50% - 8px);
@@ -1247,6 +1252,25 @@ legend {
 
   .section-head h2 {
     font-size: 20px;
+    overflow-wrap: break-word;
+  }
+
+  .section-head > div {
+    min-width: 0;
+  }
+
+  .metric .value {
+    font-size: clamp(16px, 4.5vw, 18px);
+  }
+
+  .hero > div:first-child {
+    min-width: 0;
+  }
+
+  .hero .big {
+    max-width: 100%;
+    font-size: clamp(24px, 7vw, 32px);
+    overflow-wrap: anywhere;
   }
 
   .form-grid,
@@ -1265,7 +1289,7 @@ legend {
     bottom: 0;
     z-index: 15;
     margin: 0;
-    padding: 6px 2px calc(6px + env(safe-area-inset-bottom));
+    padding: 6px 2px calc(6px + env(safe-area-inset-bottom, 0px));
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 2px;
@@ -1279,10 +1303,10 @@ legend {
     justify-content: center;
     flex-direction: column;
     min-width: 0;
-    min-height: 54px;
+    min-height: 60px;
     gap: 4px;
     padding: 5px 1px;
-    font-size: 9px;
+    font-size: clamp(9px, 2.6vw, 10px);
     line-height: 1.1;
     border-radius: 12px;
     transition: background-color .18s ease, border-color .18s ease, color .18s ease;
@@ -1313,7 +1337,7 @@ legend {
     place-items: center;
     position: fixed;
     right: 16px;
-    bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));
+    bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom, 0px));
     border: 0;
     background: var(--accent);
     color: var(--accent-ink);
@@ -1327,15 +1351,15 @@ legend {
   }
 
   .modal-backdrop {
-    padding: 0;
+    padding: env(safe-area-inset-top, 0px) 0 0;
     align-items: flex-end;
   }
 
   .modal,
   .modal.wide {
     border-radius: 22px 22px 0 0;
-    max-height: 94dvh;
-    padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
+    max-height: min(94dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 16px));
+    padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px));
   }
 
   .modal-head {
@@ -1347,7 +1371,7 @@ legend {
   }
 
   .toast {
-    bottom: calc(var(--nav-h) + 20px + env(safe-area-inset-bottom));
+    bottom: calc(var(--nav-h) + 20px + env(safe-area-inset-bottom, 0px));
   }
   /* Tabelas viram cartões */
   .table-wrap table.rt {
@@ -1366,7 +1390,7 @@ legend {
 
   table.rt tr {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 8px 12px;
     padding: 12px 2px;
     border-bottom: 1px solid var(--line);
